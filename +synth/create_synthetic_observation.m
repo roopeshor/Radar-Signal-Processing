@@ -38,7 +38,7 @@ arguments (Output)
 	obj Observation
 end
 
-Headers = RadarData.empty(0, 5);
+Headers = cfg.headerFields;
 H = cfg.headerFields(1);
 range_res = 3e8 * (H.m_fBaudLength_us * 1e-6) / 2;
 z = H.m_fWindow1StartHeight + (0:H.m_sNumOfRangeBins-1)' * range_res;
@@ -46,8 +46,7 @@ z = H.m_fWindow1StartHeight + (0:H.m_sNumOfRangeBins-1)' * range_res;
 DBS_V = 3.0e8 / 205e6 / 2.0;
 
 for k = 1:5
-	H = cfg.headerFields(k);
-	Headers(k) = H;
+	H = Headers(k);
 	vr = utils.compute_radial_velocity(u, v, w, H.m_fAzimuth, H.m_fOffZenith);
 	sv = cfg.sigma_v;
 	if (class(sv) == "string")
@@ -70,7 +69,6 @@ for k = 1:5
 		bright_bands = bb ...
 		);
 end
-
 if cfg.filepath ~= ""; io.write_raw_file(Headers, cfg.filepath); end
 obj = getObservation(Headers);
 

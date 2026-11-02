@@ -1,4 +1,4 @@
-function plot_doppler_spectra(cfg)
+function legnds= plot_doppler_spectra(cfg)
 % plt.plot_doppler_spectra Renders range-Doppler spectrographs with overlaid computed and reference moments.
 
 arguments (Input)
@@ -44,7 +44,6 @@ if ~isempty(cfg.comp_m)
 	legnds = [legnds, "computed"];
 end
 xlim(x_bounds);
-hold off;
 
 set(gca, YDir="normal");
 colormap('Parula');

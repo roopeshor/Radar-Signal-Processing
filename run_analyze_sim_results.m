@@ -1,7 +1,7 @@
 % MSE & correlation analysis
 clear; clc; close all;
 
-folder = 'simulated_run/exp';
+folder = 'simulated_run/exp_datapatterns_20Jan';
 mse_file   = fullfile(folder, 'MSE.tsv');
 corr_file   = fullfile(folder, 'corr.tsv');
 
@@ -38,30 +38,37 @@ for m = 1:numel(methods)
 
 end
 % box plots
-figure;
+f = figure;
+theme(f, "light")
 boxplot(CORR.Correlation, CORR.method);
 ylabel('Correlation');
-set(gca, 'YScale', 'log');
-figure;
-boxplot(MSE.MSE, MSE.method);
+% set(gca, 'YScale', 'log');
+title("Correlation")
+set(gca, 'LineWidth', 1);
+f= figure;
+theme(f, "light")
+bx = boxplot(MSE.MSE, MSE.method);
 set(gca, 'YScale', 'log');
 ylabel('MSE (log scale)'); xlabel('Method');
+set(gca, 'LineWidth', 1);
+title("Distribution of MSE")
+% % mean MSE per beam for every algorithm
+% f = figure('Name','Summary');
+% theme(f, "light")
+% bar(meanMSE);
+% set(gca, 'XTickLabel', methods);
+% legend(beams, 'Location','northeastoutside');
+% ylabel('Mean MSE'); title('Mean MSE per beam, all algorithms'); grid on
+% % exportgraphics(gcf, fullfile(folder, 'MSE_summary.svg'), 'Resolution', 400);
 
-% mean MSE per beam for every algorithm
-f = figure('Name','Summary');
-theme(f, "light")
-bar(meanMSE);
-set(gca, 'XTickLabel', methods);
-legend(beams, 'Location','northeastoutside');
-ylabel('Mean MSE'); title('Mean MSE per beam, all algorithms'); grid on
-exportgraphics(gcf, fullfile(folder, 'MSE_summary.svg'), 'Resolution', 400);
-
-% mean CORR per beam for every algorithm
+array2table(meanCORR', "VariableNames", methods, "RowNames", beams)
+% % mean CORR per beam for every algorithm
 f = figure('Name','Summary');
 theme(f, "light")
 bar(meanCORR);
-set(gca, 'YScale', 'log');
+% set(gca, 'YScale', 'log');
 set(gca, 'XTickLabel', methods);
+% ylim([.65, 1]);
 legend(beams, 'Location','northeastoutside');
 ylabel('Mean CORR'); title('Mean CORR per beam, all algorithms'); grid on
-exportgraphics(gcf, fullfile(folder, 'CORR_summary.svg'), 'Resolution', 400);
+% % exportgraphics(gcf, fullfile(folder, 'CORR_summary.svg'), 'Resolution', 400);

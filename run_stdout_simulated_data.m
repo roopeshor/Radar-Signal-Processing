@@ -2,13 +2,12 @@
 % and runs all variations of pipelines
 
 % executed in CLI as
-% matlab -nodisplay -batch "run_stdout_simulated_data('exp0', 1, 100)"
-
-function run_stdout_simulated_data(folder_name, loop_start, loop_end)
+% matlab -nodisplay -batch "run_stdout_simulated_data('exp0', 1:100)"
+clc; clear all;
+function run_stdout_simulated_datax(folder_name, exp_arr)
 arguments
 	folder_name string = "exp0"
-	loop_start = 1
-	loop_end = 2
+	exp_arr = 1:2
 end
 %%%%% IO opers
 res_folder = fullfile("simulated_run", folder_name);
@@ -37,7 +36,7 @@ end
 if SAVE_DATA
 	fprintf(bench, "experiment_id\tmethod\ttime(ms)\n");
 	fprintf(MSE, "experiment_id\tmethod\tdirection\tMSE\n");
-	fprintf(corr_file, "experiment_id\tmethod\tdirection\tCorrelation (R_12)\n");
+	fprintf(corr_file, "experiment_id\tmethod\tdirection\tCorrelation\n");
 end
 
 fs_handle = struct(...
@@ -49,10 +48,12 @@ fs_handle = struct(...
 
 
 %%%%%%%%% Iter loop
-for exp_idx=loop_start:loop_end
-	disp("============== Exp: " + exp_idx + " ==============")
+for exp_idx=190:numel(exp_arr)
+	exp_file = exp_arr(exp_idx);
+	disp("============== Exp: " + exp_file + " ==============")
 
-	[obs_base, params] = gen_rand_data();
+	% [obs_base, params] = gen_rand_data();
+	[obs_base, params] = get_observation(exp_file);
 	stringified_param = jsonencode(params);
 	if SAVE_DATA
 		fprintf(params_file,"%d: %s\n", exp_idx, stringified_param);
@@ -190,48 +191,63 @@ end
 			);
 	end
 
+	function [obs_base, params] = get_observation(exp)
+		obs_base = getObservation(exp);
+		params = struct("filename", exp);
+	end
 	function plot_results(obs, method_name, exp_idx, params, t, beamMasks)
 		if fs_handle.write_file
 			fprintf(fs_handle.bench, "%d\t%s\t%f\n", exp_idx, method_name, t);
 		end
 		for idx = 1:5
-			beam_dir = Data.directions(idx);
-			alt_mask = beamMasks.(beam_dir);
-			beam = obs.(beam_dir);
-			M = beam.M1(alt_mask);
-			ref = beam.ref_M1(alt_mask) * obs.DBS_Factor;
+			try
+				beam_dir = Data.directions(idx);
+				alt_mask = beamMasks.(beam_dir);
+				beam = obs.(beam_dir);
+				M = beam.M1(alt_mask);
+				ref = beam.ref_M1(alt_mask) * obs.DBS_Factor;
 
-			params.mse = immse(ref, M);
-			R = corrcoef(ref, M);
-			params.corr = R(1, 2);
+				params.mse = immse(ref, M);
+				R = corrcoef(ref, M);
+				params.corr = R(1, 2);
 
-			if fs_handle.write_file
-				fprintf(fs_handle.MSE, "%d\t%s\t%s\t%f\n", exp_idx, method_name, beam_dir, params.mse);
-				fprintf(fs_handle.corr_file, "%d\t%s\t%s\t%f\n", exp_idx, method_name, beam_dir, params.corr);
-			end
+				if fs_handle.write_file
+					fprintf(fs_handle.MSE, "%d\t%s\t%s\t%f\n", exp_idx, method_name, beam_dir, params.mse);
+					fprintf(fs_handle.corr_file, "%d\t%s\t%s\t%f\n", exp_idx, method_name, beam_dir, params.corr);
+				end
 
-			if SAVE_PLOTS
-				f = figure('Visible', 'off', 'Units', "pixels", 'Position', [0, 0, 800, 1100]);
-				theme(f, 'light');
-				data = 20*log10(abs(beam.spectra));
-				plt.plot_doppler_spectra(...
-					spectra   = data,                           ...
-					direction = beam.direction,                 ...
-					ref_m     = -beam.ref_M1 * obs.DBS_Factor, ...
-					comp_m    = -beam.M1 * obs.DBS_Factor,                             ...
-					heights   = obs.heights/1000,              ...
-					x_max     = obs.v_max          ...
-					)
-				colorbar
-				clim([-150,0]);
-				set(groot, 'defaultAxesFontSize', 20)
-				plt_file = fullfile(plts_folder, exp_idx + "_"+method_name+"_" + idx + ".png");
-				stringified_param = jsonencode(params);
-				imwrite(getframe(f).cdata, plt_file, ...
-					'Comment', stringified_param ...
-					);
-				close(f)
+				if SAVE_PLOTS
+					plt_file = fullfile(plts_folder, exp_idx + "_"+method_name+"_" + idx + ".png");
+					if ~exist(plt_file, 'file')
+						f = figure('Visible', 'off', 'Units', "pixels", 'Position', [0, 0, 800, 1100]);
+						theme(f, 'light');
+						data = 20*log10(abs(beam.spectra));
+						plt.plot_doppler_spectra(...
+							spectra   = data,                           ...
+							direction = beam.direction,                 ...
+							ref_m     = -beam.ref_M1 * obs.DBS_Factor, ...
+							comp_m    = -beam.M1 * obs.DBS_Factor,                             ...
+							heights   = obs.heights/1000,              ...
+							x_max     = obs.v_max          ...
+							);
+						colorbar
+						clim([-150,0]);
+						set(groot, 'defaultAxesFontSize', 20)
+						stringified_param = jsonencode(params);
+						imwrite(getframe(f).cdata, plt_file, ...
+							'Comment', stringified_param ...
+							);
+						close(f)
+					end
+				end
+			catch err
+				warning("failed to process " + beam_dir +  " using "+ method_name + ":");
+				warning(err.message);
 			end
 		end
 	end
 end
+
+files = dir("Data/Data_SOE/Radar_data/20_Jan_2026/*.raw");
+fulfiles = fullfile(string({files.folder}), string({files.name}))';
+run_stdout_simulated_datax("exp_datapatterns_20Jan", fulfiles);
