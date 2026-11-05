@@ -5,7 +5,9 @@ radar_raw_file = "./Data/Data_SOE/Radar_data/20_Jan_2026/EXP_DBS_CH4_20Jan2026_1
 obs_b = getObservation(radar_raw_file);
 sonde = io.read_radiosonde(sonde_file);
 obs_mccf = apply_beam_fx(obs_b, @mccf.compute_all_params);
-obs_ime = apply_beam_fx(obs_b, @ime.estimate_params, vel_axis=obs_b.velocities);
+obs_ime = apply_beam_fx(obs_b, @ime.compute_beam_spectra);
+obs_ime = apply_beam_fx(obs_ime, @ime.denoise_beam);
+obs_ime = apply_beam_fx(obs_ime, @ime.estimate_params, vel_axis=obs_b.velocities);
 
 vert = diff(sonde.altitude_m) ./ diff(sonde.time);
 vert = smoothdata([0; vert - mean(vert)]);
@@ -14,7 +16,7 @@ r = utils.compute_radial_velocity(sonde.u, sonde.v, zeros(size(sonde.u)), obs_im
 figure;
 subplot(1,2,1)
 lgd = plt.plot_doppler_spectra( ...
-	spectra=log(abs(obs_mccf.north.spectra)), ...
+	spectra=log(abs(obs_mccf.north.denoised_spectra)), ...
 	heights   = obs_mccf.heights,                           ...
 	comp_m = -obs_mccf.north.M1 * obs_mccf.DBS_Factor, ...
 	ref_m = -obs_mccf.north.ref_M1 * obs_mccf.DBS_Factor, ...

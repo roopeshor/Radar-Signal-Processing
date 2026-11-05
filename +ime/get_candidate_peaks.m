@@ -70,7 +70,6 @@ function candidates = get_candidate_peaks(Pclean, noise_level, vel_axis)
             end
             snr_db = 10 * log10(snr_linear);
 
-            % Paper requires SNR > 0 dB to be considered a valid peak
             if snr_db <= 0, break; end
 
             % Save candidate
