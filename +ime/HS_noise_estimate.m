@@ -14,12 +14,12 @@ function noise_level = HS_noise_estimate(spectra, in_coh)
         in_coh = 1;
     end
 
+	n = (1:N);
     for r = 1:numRangeBins
         A = sort(spectra(r, :), 'ascend');
-        n = (1:N);
         Pn = cumsum(A) ./ n;
-        secondMoment = cumsum(A.^2) ./ n;
-        Qn = secondMoment - Pn.^2;
+        second_moment = cumsum(A.^2) ./ n;
+        Qn = second_moment - Pn.^2;
         Qn(Qn <= 0) = NaN;
         Rn = (Pn.^2) ./ (in_coh .* Qn);
         valid = find(Rn > 1);
