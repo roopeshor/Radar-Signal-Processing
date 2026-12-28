@@ -1,9 +1,9 @@
-filepath = fullfile("/home/roopesh/Projects/collage/Radar/Data/Data_SOE/Radar_data/20_Jan_2026/EXP_DBS_CH4_20Jan2026_14_22_11.raw");
+filepath = fullfile("/home/roopesh/Projects/collage/Radar/Data/Mode_2/EXP_DBS_CH4_01Jun2025_10_43_54.raw");
 disp("Processing file: " + filepath);
 
 obs = getObservation(filepath);
-% obs = apply_beam_fx(obs, @mccf.compute_all_params);
-obs = apply_beam_fx(obs, @ime.estimate_params, vel_axis=obs.velocities);
+obs = apply_beam_fx(obs, @mccf.compute_all_params);
+% obs = apply_beam_fx(obs, @ime.estimate_params, vel_axis=obs.velocities);
 obs = utils.compute_uvw(obs);
 
 N = obs.north;
