@@ -1,4 +1,4 @@
-function sigma_v = compute_spectrum_broadening(z, u, v, w, v_radial, sigma_turb_base, sigma_chi)
+function sigma_v = compute_spectrum_broadening(z, u, v, w, v_radial, sigma_turb_base, sigma_chi, stream)
 arguments (Input)
 	z (1, :) double
 	u (1, :) double
@@ -9,6 +9,7 @@ arguments (Input)
 	sigma_turb_base (1, 1) double = .2
 	% Intermittency severity parameter
 	sigma_chi (1, 1) double = 0.2;
+	stream (1,1) RandStream = RandStream.getGlobalStream
 end
 arguments (Output)
 	%
@@ -36,7 +37,7 @@ sigma_v_base = sqrt(sigma_shear.^2 + sigma_beam.^2 + sigma_turb_base.^2);
 % Spatially Correlated Log-Normal Stochastic Process
 mu_chi = -0.5 * sigma_chi^2;   % Mean-preserving offset
 
-raw_noise = randn(1, N_gates);
+raw_noise = randn(stream, 1, N_gates);
 
 % Apply Gaussian spatial smoothing filter (correlation length ~ 450 m)
 corr_length_gates = round(0.45 / (z(2) - z(1)));

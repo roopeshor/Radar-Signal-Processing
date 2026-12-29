@@ -154,6 +154,31 @@ All functions related to synthesis are stored in `+synth` folder
    4. add ground clutter, DC clutter, bright bands, and IQ noise to spectrum
    5. convert spectrum to time series (with ifft)
 
+### Reproducible synthetic observations (`+synth`)
+
+The original height-specific Gaussian spectrum model remains in use. Generation is now available through `synth.create_synthetic_case`, with physical UVW generation as the default and 1-D Perlin UVW as an option. Gaussian echo construction and each clutter source are separate functions; clutter is composed in `synth.synthesize_iq_data`. The default configuration adds smooth, localized SNR fades, one or two range-bin bright bands across the full Doppler spectrum, and localized stray peaks.
+
+```matlab
+cfg = synth.default_config();
+cfg.seed = 71;
+cfg.wind.generator = "perlin"; % or "physical"
+[obs, record] = synth.create_synthetic_case(cfg);
+
+% Write a JSON config and a JSON record containing realized UVW and events.
+io.save_config_json(cfg, "case_config.json");
+io.write_json(record, "case_record.json");
+
+% MATLAB can load the saved config file directly and reproduce the case.
+cfg2 = io.load_config_json("case_config.json");
+[obs2, record2] = synth.create_synthetic_case(cfg2);
+```
+
+All synthesis randomness is drawn from a local stream initialized from `cfg.seed` and `cfg.rngAlgorithm`. The record includes the config, realized wind profiles, per-height SNR after fades, and exact fade, bright-band, and stray-peak parameters. Individual functions such as `synth.add_ground_clutter` and `synth.add_bright_band` can also be used independently.
+
+For reproducible randomized benchmark cases, use `cfg = synth.randomize_config(seed)`; the returned configuration records every randomized physical parameter before `synth.create_synthetic_case(cfg)` runs.
+
+`io.load_config_json` accepts either a config JSON file or JSON text. It also accepts the earlier benchmark record format that wraps settings in a `config` field, including the previous Perlin generator record.
+
 
 
 ## More about architecture

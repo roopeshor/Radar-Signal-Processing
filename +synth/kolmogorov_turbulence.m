@@ -12,6 +12,7 @@ arguments (Input)
 	cfg.kt_vthick double = 2.5         % [km] Vertical thickness scale of turbulent layer
 	cfg.turb_interm_sigma double = 0.5 % [ ] Intermittency parameter for log-normal weighting
 	cfg.lw_N_bv double = 0.012         % [rad/s] Brunt-Väisälä buoyancy frequency
+	cfg.stream RandStream = RandStream.getGlobalStream
 end
 arguments (Output)
 	u_turb (1, :) double
@@ -40,9 +41,9 @@ k_abs = max(abs(k_vec), k_min);
 H_turb = k_abs.^(-5/6);
 H_turb(1) = 0;
 
-raw_u = real(ifft(fft(randn(N, 1)) .* H_turb));
-raw_v = real(ifft(fft(randn(N, 1)) .* H_turb));
-raw_w = real(ifft(fft(randn(N, 1)) .* H_turb));
+raw_u = real(ifft(fft(randn(cfg.stream, N, 1)) .* H_turb));
+raw_v = real(ifft(fft(randn(cfg.stream, N, 1)) .* H_turb));
+raw_w = real(ifft(fft(randn(cfg.stream, N, 1)) .* H_turb));
 
 norm_u = (raw_u - mean(raw_u)) / std(raw_u);
 norm_v = (raw_v - mean(raw_v)) / std(raw_v);

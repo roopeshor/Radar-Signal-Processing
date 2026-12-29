@@ -8,6 +8,7 @@ arguments (Input)
 	cfg.gw_damp_scale double = 12.0; % [km] Tightened damping scale (was 18.0 km) to control upper amplitude
 	cfg.gw_cf double = 0.05          % [ ] Coupling factor deriving vertical wave speed from horizontal wave speed
 	cfg.lw_Hs double = 7.0           % [km] Density scale height for wave amplification (e^(z / 2H_s))
+	cfg.stream RandStream = RandStream.getGlobalStream
 end
 arguments (Output)
 	u_gw (1, :) double
@@ -19,8 +20,8 @@ h = h';
 N = length(h);
 
 m_wavenumbers = linspace(2*pi/cfg.gw_max_lambda, 2*pi/0.4, cfg.gw_nmodes)';
-phases_u = rand(cfg.gw_nmodes, 1) * 2 * pi;
-phases_v = rand(cfg.gw_nmodes, 1) * 2 * pi;
+phases_u = rand(cfg.stream, cfg.gw_nmodes, 1) * 2 * pi;
+phases_v = rand(cfg.stream, cfg.gw_nmodes, 1) * 2 * pi;
 
 E_m = (m_wavenumbers).^(-1.5);
 E_m = E_m / sum(E_m);
