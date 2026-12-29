@@ -1,13 +1,14 @@
-% Synthesizes raw ST Radar data from randomly generated data
-% and runs all variations of pipelines
-clc; clear all;
-
-function run_simulated_data(folder_name, exp_arr, SAVE_DATA, SAVE_PLOTS)
+%RUN_BENCHMARK Synthesize cases, run estimator pipelines, and optionally export raw files.
+% Example: run_benchmark("runs/tester",1:2,false,false,true)
+% Raw files are written as <output_folder>/raw/<exp_file>.raw when EXPORT_RAW is true.
+function run_benchmark(folder_name, exp_arr, SAVE_DATA, SAVE_PLOTS, EXPORT_RAW, START_TIME)
 arguments
-	folder_name (1,1) string = "runs/exp0"
+	folder_name (1,1) string = "runs/sim"
 	exp_arr {mustBeA(exp_arr,["double", "string"]),mustBeVector} = 1:2
 	SAVE_DATA (1,1) logical = true
 	SAVE_PLOTS (1,1) logical = true
+	EXPORT_RAW (1,1) logical = true
+	START_TIME (1,1) datetime = datetime("now")
 end
 
 %%%%% IO opers
@@ -18,6 +19,10 @@ end
 
 if ~isfolder(plts_folder)
 	mkdir(plts_folder);
+end
+raw_folder = fullfile(folder_name,"raw");
+if EXPORT_RAW && ~isfolder(raw_folder)
+	mkdir(raw_folder);
 end
 
 params_file = fopen(fullfile(folder_name, "params.json"), 'at');
@@ -45,12 +50,31 @@ fs_handle = struct(...
 
 
 %%%%%%%%% Iter loop
+observation_time = START_TIME;
 for exp_idx=1:numel(exp_arr)
 	exp_file = exp_arr(exp_idx);
 
 	disp("============== Exp: " + exp_file + " ==============")
 
-	[obs_base, params] = gen_rand_data(exp_idx);
+	[obs_base, params] = gen_rand_data(exp_idx,observation_time);
+	if EXPORT_RAW
+		rawHeaders = [obs_base.vertical,obs_base.west,obs_base.east, ...
+			obs_base.south,obs_base.north];
+		rawName = string(exp_file);
+		[~,rawStem,rawExtension] = fileparts(rawName);
+		if rawStem == "", rawStem = rawName; end
+		if lower(rawExtension) ~= ".raw"
+			rawStem = rawStem + rawExtension;
+			rawExtension = ".raw";
+		end
+		rawPath = fullfile(raw_folder,rawStem+rawExtension);
+		io.write_raw_file(rawHeaders,rawPath);
+		fprintf("Exported raw file: %s\n",rawPath);
+	end
+	% One profile contains NFFT samples, each formed from nCoh pulses at the IPP.
+	% Repeat for nInCoh and all five DBS beams to get the full observation dwell.
+	cycle_seconds = 5 * obs_base.nFFT * obs_base.n_coh * obs_base.in_coh * obs_base.ipp_us * 1e-6;
+	observation_time = observation_time + seconds(cycle_seconds);
 	stringified_param = jsonencode(params);
 	if SAVE_DATA
 		fprintf(params_file,"%d: %s\n", exp_idx, stringified_param);
@@ -165,18 +189,18 @@ end
 	end
 end
 
-function [obs_base, params] = gen_rand_data(seed)
+function [obs_base, params] = gen_rand_data(seed, observationTime)
 arguments (Input)
-	seed (1,1)
+	seed (1,1) double {mustBeInteger,mustBeNonnegative}
+	observationTime (1,1) datetime
 end
 arguments (Output)
 	obs_base (1,1) Observation
 	params (1,1) struct
 end
 cfg = synth.randomize_config(seed);
-[obs_base, params] = synth.create_synthetic_case(cfg);
+[obs_base, params] = synth.create_synthetic_case(cfg,observationTime);
 end
 
 % files = dir("Data/Mode_2/*.raw");
 % fulfiles = fullfile(string({files.folder}), string({files.name}))';
-run_simulated_data("runs/tester", 1:2);

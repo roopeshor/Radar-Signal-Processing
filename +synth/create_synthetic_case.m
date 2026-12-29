@@ -1,7 +1,8 @@
-function [obs, record] = create_synthetic_case(cfg)
+function [obs, record] = create_synthetic_case(cfg, observationTime)
 %CREATE_SYNTHETIC_CASE Generate UVW, spectra, and clutter from one saved config.
-arguments
+arguments (Input)
 	cfg (1,1) struct = synth.default_config()
+	observationTime (1,1) datetime = datetime("now")
 end
 arguments (Output)
 	obs (1,1) Observation
@@ -15,7 +16,8 @@ for k = 1:5
 	headerFields = cfg.headerOverrides;
 	headerFields.m_sCurrentBeamCnt = k-1;
 	headers(k) = synth.create_synthetic_beamheader( ...
-		headerFields=headerFields,altitudeRange=cfg.altitudeRange);
+		headerFields=headerFields,altitudeRange=cfg.altitudeRange, ...
+		dateTime=observationTime);
 end
 n = headers(1).nRangeBins;
 zStartKm = headers(1).start_height/1000;
@@ -63,7 +65,10 @@ beamBands = struct("north",bandRows,"south",bandRows,"east",bandRows,"west",band
 	seed=cfg.seed, rng_algorithm=cfg.rngAlgorithm, stream=stream);
 record = struct("schema","synth-record-1","config",cfg,"wind",windRecord, ...
 	"heightKm",zKm,"u",u,"v",v,"w",w,"spectral",spectralRecord, ...
-	"brightBandEvents",bandEvents);
+	"brightBandEvents",bandEvents, ...
+	"observationDurationSeconds",numel(headers)*headers(1).nFFT* ...
+		headers(1).n_coh*headers(1).in_coh*headers(1).ipp_us*1e-6, ...
+	"observationTime",string(observationTime,"yyyy-MM-dd HH:mm:ss"));
 end
 
 function events = create_bright_band_events(n,zKm,cfg,stream)

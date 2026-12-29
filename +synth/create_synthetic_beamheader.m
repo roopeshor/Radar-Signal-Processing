@@ -9,6 +9,8 @@ arguments (Input)
 	config.headerFields = struct()
 	% Altitude mode configuration selector ("lower", "middle", "upper").
 	config.altitudeRange string = "lower"
+	% Acquisition date/time written to the raw header. Defaults to call time.
+	config.dateTime (1,1) datetime = datetime("now")
 end
 arguments (Output)
 	% Synthesized RadarData object.
@@ -100,6 +102,14 @@ for i = 1:length(bhf)
 		H.(bhf{i}) = config.headerFields.(bhf{i});
 	end
 end
+
+% dateTime is authoritative for all six date fields in the raw header.
+H.m_sYear = year(config.dateTime);
+H.m_sMonth = month(config.dateTime);
+H.m_sDay = day(config.dateTime);
+H.m_sHour = hour(config.dateTime);
+H.m_sMin = minute(config.dateTime);
+H.m_sSec = floor(second(config.dateTime));
 
 if (H.m_sCurrentBeamCnt == 0); H.m_fOffZenith = 0;
 else; H.m_fOffZenith = 10; end
