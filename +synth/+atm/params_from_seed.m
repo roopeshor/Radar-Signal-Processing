@@ -4,7 +4,7 @@ arguments (Input)
 	seed (1,1) double {mustBeInteger,mustBeNonnegative}
 end
 arguments (Output)
-	cfg (1,1) struct
+	cfg (1,1) Config
 end
 cfg = synth.default_config();
 
@@ -38,7 +38,7 @@ p.bg_blh        = 1 + rand(rngS);
 
 cfg.wind.physical = p;
 
-cfg.brightBands.count  = randi(rngS,[1 4]);
-cfg.strayPeaks.count   = randi(rngS,[3 12]);
+cfg.clutter.bb_count = randi(rngS,[1 4]);
+cfg.clutter.strayPeaks.count = randi(rngS,[3 12]);
 cfg.spectrum.fadeCount = randi(rngS,[3 9]);
 end

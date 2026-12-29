@@ -1,12 +1,9 @@
-function [snrLinear, snrDB, fades] = make_snr_profile(nRangeBins, baseSNRdB, stream, cfg)
+function [snrLinear, snrDB, fades] = make_snr_profile(nRangeBins, cfg, stream)
 % Apply seeded, smooth sporadic SNR fades to a baseline profile.
 arguments (Input)
 	nRangeBins (1,1) double {mustBeInteger,mustBePositive}
-	baseSNRdB (1,:) double
+	cfg (1,1) SpectrumConfig
 	stream (1,1) RandStream = RandStream.getGlobalStream
-	cfg.fadeCount (1,1) double {mustBeInteger,mustBeNonnegative} = 5
-	cfg.fadeDepthDB (1,2) double = [15 45]
-	cfg.fadeWidthBins (1,2) double = [2 9]
 end
 arguments (Output)
 	snrLinear (1,:) double
@@ -14,12 +11,12 @@ arguments (Output)
 	fades (1,:) struct
 end
 
-if isscalar(baseSNRdB)
-	snrDB = repmat(baseSNRdB,1,nRangeBins);
-elseif numel(baseSNRdB) == nRangeBins
-	snrDB = reshape(baseSNRdB,1,[]);
+if isscalar(cfg.baseSNRdB)
+	snrDB = repmat(cfg.baseSNRdB,1,nRangeBins);
+elseif numel(cfg.baseSNRdB) == nRangeBins
+	snrDB = reshape(cfg.baseSNRdB,1,[]);
 else
-	error("baseSNRdB must be scalar or have one value per range bin.");
+	snrDB = linspace(cfg.baseSNRdB(1),cfg.baseSNRdB(end),nRangeBins);
 end
 
 fadeTemplate = struct("centerBin",0,"depthDB",0,"widthBins",0);

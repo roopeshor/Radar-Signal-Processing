@@ -156,7 +156,7 @@ All functions related to synthesis are stored in `+synth` folder
 
 ### Reproducible synthetic observations (`+synth`)
 
-The original height-specific Gaussian spectrum model remains in use. Generation is now available through `synth.create_synthetic_case`, with physical UVW generation as the default and 1-D Perlin UVW as an option. Gaussian echo construction and each clutter source are separate functions; clutter is composed in `synth.synthesize_iq_data`. The default configuration adds smooth, localized SNR fades, one or two range-bin bright bands across the full Doppler spectrum, and localized stray peaks.
+The original height-specific Gaussian spectrum model remains in use. Generation is now available through `synth.create_synthetic_case`, with physical UVW generation as the default and 1-D Perlin UVW as an option. `synth.default_config` returns a mutable `Config` handle composed from mutable wind, spectrum, and clutter config objects. `ClutterConfig` keeps related settings in one place: `bb_` properties control bright bands, `gc_` properties control ground clutter, and `pn_` properties control Perlin wind. Add future settings as properties on the matching config class. JSON read/write converts this object tree to and from plain structs. Gaussian echo construction and each clutter source are separate functions; clutter is composed in `synth.synthesize_iq_data`. The default configuration adds smooth, localized SNR fades, one or two range-bin bright bands across the full Doppler spectrum, and localized stray peaks.
 
 ```matlab
 cfg = synth.default_config();

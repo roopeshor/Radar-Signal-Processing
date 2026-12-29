@@ -1,14 +1,11 @@
-function [z, u, v, w, metadata] = generate_wind_profile_perlin(cfg)
+function [z, u, v, w, metadata] = generate_wind_profile_perlin(clutterConfig, nRangeBins, startHeightKm, endHeightKm, stream)
 %GENERATE_WIND_PROFILE_PERLIN Multi-octave 1-D Perlin UVW profile generator.
-arguments
-	cfg.nRangeBins (1,1) double {mustBeInteger,mustBePositive} = 173
-	cfg.start_height (1,1) double = 0.315 % km
-	cfg.end_height (1,1) double = 8.1 % km
-	cfg.meanUVW (1,3) double = [0 0 0]
-	cfg.amplitudeUVW (1,3) double = [8 7 1.5]
-	cfg.knotSpacingBins (1,3) double {mustBePositive} = [22 30 16]
-	cfg.octaves (1,1) double {mustBeInteger,mustBePositive} = 3
-	cfg.stream (1,1) RandStream = RandStream.getGlobalStream
+arguments (Input)
+	clutterConfig (1,1) ClutterConfig
+	nRangeBins (1,1) double {mustBeInteger,mustBePositive}
+	startHeightKm (1,1) double
+	endHeightKm (1,1) double
+	stream (1,1) RandStream
 end
 arguments (Output)
 	z (1,:) double
@@ -17,19 +14,20 @@ arguments (Output)
 	w (1,:) double
 	metadata (1,1) struct
 end
-z = linspace(cfg.start_height,cfg.end_height,cfg.nRangeBins);
-noise = zeros(3,cfg.nRangeBins);
+z = linspace(startHeightKm,endHeightKm,nRangeBins);
+noise = zeros(3,nRangeBins);
 for c = 1:3
-	for octave = 0:cfg.octaves-1
+	for octave = 0:clutterConfig.pn_octaves-1
 		noise(c,:) = noise(c,:) + 0.5^octave .* synth.perlin.perlin_1d( ...
-			cfg.nRangeBins,cfg.knotSpacingBins(c)/2^octave,cfg.stream);
+			nRangeBins,clutterConfig.pn_knotSpacingBins(c)/2^octave,stream);
 	end
 	noise(c,:) = noise(c,:) ./ max(std(noise(c,:)),eps);
 end
-u = cfg.meanUVW(1) + cfg.amplitudeUVW(1).*noise(1,:);
-v = cfg.meanUVW(2) + cfg.amplitudeUVW(2).*noise(2,:);
-w = cfg.meanUVW(3) + cfg.amplitudeUVW(3).*noise(3,:);
-metadata = struct("generator","perlin", "meanUVW",cfg.meanUVW, ...
-	"amplitudeUVW",cfg.amplitudeUVW, "knotSpacingBins",cfg.knotSpacingBins, ...
-	"octaves",cfg.octaves, "noise",noise);
+u = clutterConfig.pn_meanUVW(1) + clutterConfig.pn_amplitudeUVW(1).*noise(1,:);
+v = clutterConfig.pn_meanUVW(2) + clutterConfig.pn_amplitudeUVW(2).*noise(2,:);
+w = clutterConfig.pn_meanUVW(3) + clutterConfig.pn_amplitudeUVW(3).*noise(3,:);
+metadata = struct("generator","perlin", "meanUVW",clutterConfig.pn_meanUVW, ...
+	"amplitudeUVW",clutterConfig.pn_amplitudeUVW, ...
+	"knotSpacingBins",clutterConfig.pn_knotSpacingBins, ...
+	"octaves",clutterConfig.pn_octaves, "noise",noise);
 end

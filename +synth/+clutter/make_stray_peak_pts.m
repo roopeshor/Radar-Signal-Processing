@@ -1,14 +1,10 @@
-function peaks = make_stray_peak_pts(nRangeBins, nFFT, stream, cfg)
+function peaks = make_stray_peak_pts(cfg, nRangeBins, nFFT, stream)
 % Make and record localized off-zero Doppler interference.
 arguments (Input)
+	cfg (1,1) StrayPeakConfig
 	nRangeBins (1,1) double {mustBeInteger,mustBePositive}
 	nFFT (1,1) double {mustBeInteger,mustBePositive}
 	stream (1,1) RandStream = RandStream.getGlobalStream
-	cfg.count (1,1) double {mustBeInteger,mustBeNonnegative} = 0
-	cfg.powerDB (1,2) double = [10 30]
-	cfg.heightWidthBins (1,2) double = [1 5]
-	cfg.dopplerWidthBins (1,2) double = [1 4]
-	cfg.frequencyFraction (1,2) double = [-0.9 0.9]
 end
 arguments (Output)
 	peaks (1,:) struct

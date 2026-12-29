@@ -1,8 +1,12 @@
 function write_json(value, filepath)
 %IO.WRITE_JSON Write a MATLAB struct in UTF-8 JSON form.
 arguments
-	value (1,1) struct
+	value
 	filepath (1,1) string
+end
+if isobject(value) && ismethod(value,"toStruct"), value = value.toStruct(); end
+if ~isstruct(value) || ~isscalar(value)
+	error("io:InvalidJsonValue","JSON value must be a scalar struct or Config.");
 end
 jsonText = jsonencode(value,"PrettyPrint",true);
 fid = fopen(filepath,"w","n","UTF-8");
