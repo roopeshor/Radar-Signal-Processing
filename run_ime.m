@@ -1,5 +1,5 @@
 clear; clc; close all;
-fn = fullfile("Data", "other", "EXP_DBS_CH4_29Jul2026_19_17_20");
+fn = fullfile("Data", "Mode_2", "EXP_DBS_CH4_01Jun2025_10_43_54");
 obs = utils.get_observation(fn);
 obs = utils.apply_beam_fx(obs, @ime.compute_beam_spectra);
 obs = utils.apply_beam_fx(obs, @ime.denoise_beam);
@@ -17,7 +17,7 @@ for i = 1:5
 		ref_m     = -d.ref_M1 * obs.DBS_Factor,           ...
 		heights   = obs.heights,                          ...
 		x_max     = obs.v_max                    ...
-		)
+	);
 end
 figure
 plt.plot_compared_vel(calc=obs.U, ref=obs.ref_U, plotidx=1, heights=obs.heights, title="Zonal (U)")

@@ -1,6 +1,6 @@
 function S = add_stray_peaks(S, peaks, noisePower)
 %ADD_STRAY_PEAKS Add localized, off-zero Doppler peaks from saved event records.
-arguments
+arguments (Input)
 	S (:,:) double
 	peaks struct = struct([])
 	noisePower (1,1) double {mustBePositive} = 1000

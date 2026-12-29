@@ -21,7 +21,7 @@ z = linspace(cfg.start_height,cfg.end_height,cfg.nRangeBins);
 noise = zeros(3,cfg.nRangeBins);
 for c = 1:3
 	for octave = 0:cfg.octaves-1
-		noise(c,:) = noise(c,:) + 0.5^octave .* synth.perlin_noise_1d( ...
+		noise(c,:) = noise(c,:) + 0.5^octave .* synth.perlin.perlin_1d( ...
 			cfg.nRangeBins,cfg.knotSpacingBins(c)/2^octave,cfg.stream);
 	end
 	noise(c,:) = noise(c,:) ./ max(std(noise(c,:)),eps);

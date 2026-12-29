@@ -1,12 +1,12 @@
-function S = add_bright_band(S, bands)
-%ADD_BRIGHT_BAND Raise reflectivity over the full Doppler spectrum at selected heights.
+function spectra = add_bright_band(spectra, bands)
+% Raise reflectivity over the full Doppler spectrum at selected heights.
 % bands is N-by-2 [rangeBin, boost_dB] or N-by-3 [firstBin,lastBin,boost_dB].
-arguments
-	S (:,:) double
+arguments (Input)
+	spectra (:,:) double
 	bands (:,:) double = zeros(0,3)
 end
 arguments (Output)
-	S (:,:) double
+	spectra (:,:) double
 end
 for k = 1:size(bands,1)
 	if size(bands,2) == 2
@@ -16,9 +16,9 @@ for k = 1:size(bands,1)
 	else
 		error("Bright bands must have two or three columns.");
 	end
-	firstBin = max(1,firstBin); lastBin = min(size(S,1),lastBin);
+	firstBin = max(1,firstBin); lastBin = min(size(spectra,1),lastBin);
 	if firstBin <= lastBin
-		S(firstBin:lastBin,:) = S(firstBin:lastBin,:) .* 10^(boostDB/10);
+		spectra(firstBin:lastBin,:) = spectra(firstBin:lastBin,:) .* 10^(boostDB/10);
 	end
 end
 end

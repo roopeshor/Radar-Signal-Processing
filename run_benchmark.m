@@ -198,7 +198,7 @@ arguments (Output)
 	obs_base (1,1) Observation
 	params (1,1) struct
 end
-cfg = synth.randomize_config(seed);
+cfg = synth.atm.params_from_seed(seed);
 [obs_base, params] = synth.create_synthetic_case(cfg,observationTime);
 end
 

@@ -1,5 +1,5 @@
 function [obs, record] = create_synthetic_case(cfg, observationTime)
-%CREATE_SYNTHETIC_CASE Generate UVW, spectra, and clutter from one saved config.
+% Generate UVW, spectra, and clutter from one saved config.
 arguments (Input)
 	cfg (1,1) struct = synth.default_config()
 	observationTime (1,1) datetime = datetime("now")
@@ -9,7 +9,7 @@ arguments (Output)
 	record (1,1) struct
 end
 % Accept hand-authored or jsondecoded configs with missing optional fields.
-cfg = synth.merge_config_defaults(cfg);
+cfg = utils.create_synth_cfg(cfg);
 stream = RandStream(cfg.rngAlgorithm,"Seed",cfg.seed);
 headers = RadarData.empty(0,5);
 for k = 1:5

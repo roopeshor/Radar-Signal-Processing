@@ -1,6 +1,6 @@
 function [S, frequency] = create_gaussian_spectrum(vr, Header, spec_w, SNR, noisePower)
-%CREATE_GAUSSIAN_SPECTRUM Height-wise Gaussian weather echo plus flat noise floor.
-arguments
+% Height-wise Gaussian weather echo plus flat noise floor.
+arguments (Input)
 	vr (1,:) double
 	Header RadarData
 	spec_w (1,:) double

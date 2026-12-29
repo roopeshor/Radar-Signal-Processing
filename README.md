@@ -173,11 +173,19 @@ cfg2 = io.load_config_json("case_config.json");
 [obs2, record2] = synth.create_synthetic_case(cfg2);
 ```
 
-All synthesis randomness is drawn from a local stream initialized from `cfg.seed` and `cfg.rngAlgorithm`. The record includes the config, realized wind profiles, per-height SNR after fades, and exact fade, bright-band, and stray-peak parameters. Individual functions such as `synth.add_ground_clutter` and `synth.add_bright_band` can also be used independently.
+All synthesis randomness is drawn from a local stream initialized from `cfg.seed` and `cfg.rngAlgorithm`. The record includes the config, realized wind profiles, per-height SNR after fades, and exact fade, bright-band, and stray-peak parameters. Individual functions such as `synth.clutter.add_ground` and `synth.clutter.add_bright_band` can also be used independently.
 
-For reproducible randomized benchmark cases, use `cfg = synth.randomize_config(seed)`; the returned configuration records every randomized physical parameter before `synth.create_synthetic_case(cfg)` runs.
+For reproducible randomized benchmark cases, use `cfg = synth.atm.params_from_seed(seed)`; the returned configuration records every randomized physical parameter before `synth.create_synthetic_case(cfg)` runs.
 
 `io.load_config_json` accepts either a config JSON file or JSON text. It also accepts the earlier benchmark record format that wraps settings in a `config` field, including the previous Perlin generator record.
+
+`run_benchmark` can export each generated case as a raw file in `<output_folder>/raw/<exp_file>.raw`:
+
+```matlab
+run_benchmark("runs/tester", 1:3, false, false, true)
+```
+
+The benchmark stamps each beam header with its scheduled observation time. Times advance by `5 * NFFT * nCoh * nInCoh * IPP`, which is about 82–86 seconds for the configured altitude modes. Pass `START_TIME` as the sixth argument to choose the first timestamp. Direct calls to `synth.create_synthetic_beamheader` default to the time of the call.
 
 
 

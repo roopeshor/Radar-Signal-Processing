@@ -24,7 +24,7 @@ if isfield(decoded,"config") && isstruct(decoded.config) && isscalar(decoded.con
 	decoded = decoded.config;
 end
 decoded = migrate_legacy_perlin_config(decoded);
-cfg = synth.merge_config_defaults(decoded);
+cfg = synth.utils.create_synth_cfg(decoded);
 end
 
 function cfg = migrate_legacy_perlin_config(old)

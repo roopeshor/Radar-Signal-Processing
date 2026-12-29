@@ -1,6 +1,6 @@
-function cfg = merge_config_defaults(cfg)
-%MERGE_CONFIG_DEFAULTS Fill a decoded user config with current optional defaults.
-arguments
+function cfg = create_synth_cfg(cfg)
+% Fill a decoded user config with current optional defaults.
+arguments (Input)
 	cfg (1,1) struct
 end
 arguments (Output)

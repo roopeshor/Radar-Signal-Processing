@@ -1,5 +1,5 @@
 function H = create_synthetic_beamheader(config)
-% synth.create_synthetic_beamheader Generates a synthetic RadarData object for simulation and testing.
+% Generates a synthetic RadarData object for simulation and testing.
 %
 %   Constructs default 52-field radar header structures configured for lower (tropospheric),
 %   middle (stratospheric), or upper altitude modes, with optional custom property overrides.
@@ -56,44 +56,44 @@ H.m_sCurrentBeamCnt            = 0;
 ArrMark_pad = repelem(" ", 512-8);
 switch config.altitudeRange
 	case "lower"
-		H.m_sNumOfRangeBins = 173;
-		H.m_fBaudLength_us = 0.300000011920929;
+		arrRem                    = split("0p3_30Hz", '')';
+		H.m_sNumOfRangeBins       = 173;
+		H.m_fBaudLength_us        = 0.300000011920929;
 		H.m_sNumOfCohIntegrations = 256;
-		H.m_fIntrPulsePeriod_us = 62.5000038146973;
-		H.m_fPulseWidth_us = 0.300000011920929;
-		H.m_usCodeLength = 1;
-		arrRem = split("0p3_30Hz", '')';
-		H.m_cArrRemarks = [arrRem(2:end-1),  ArrMark_pad];
-		H.m_ulCodeA = [1 4294967295];
-		H.m_ulCodeB = [1 4294967295];
-		H.m_fWindow1StartHeight = 315;
-		H.m_fWindow1EndHeight = 8100;
+		H.m_fIntrPulsePeriod_us   = 62.5000038146973;
+		H.m_fPulseWidth_us        = 0.300000011920929;
+		H.m_usCodeLength          = 1;
+		H.m_cArrRemarks           = [arrRem(2:end-1),  ArrMark_pad];
+		H.m_ulCodeA               = [1 4294967295];
+		H.m_ulCodeB               = [1 4294967295];
+		H.m_fWindow1StartHeight   = 315;
+		H.m_fWindow1EndHeight     = 8100;
 	case "middle"
-		H.m_sNumOfRangeBins = 94;
-		H.m_fBaudLength_us = 1.20000004768372;
+		arrRem                    = split("1p2_30Hz", '')';
+		H.m_sNumOfRangeBins       = 94;
+		H.m_fBaudLength_us        = 1.20000004768372;
 		H.m_sNumOfCohIntegrations = 100;
-		H.m_fIntrPulsePeriod_us = 161.290328979492;
-		H.m_fPulseWidth_us = 19.2000007629395;
-		H.m_usCodeLength = 16;
-		arrRem = split("1p2_30Hz", '')';
-		H.m_cArrRemarks = [arrRem(2:end-1), ArrMark_pad];
-		H.m_ulCodeA = [60898 4294967295];
-		H.m_ulCodeB = [60701 4294967295];
-		H.m_fWindow1StartHeight = 3150;
-		H.m_fWindow1EndHeight = 20000;
+		H.m_fIntrPulsePeriod_us   = 161.290328979492;
+		H.m_fPulseWidth_us        = 19.2000007629395;
+		H.m_usCodeLength          = 16;
+		H.m_cArrRemarks           = [arrRem(2:end-1), ArrMark_pad];
+		H.m_ulCodeA               = [60898 4294967295];
+		H.m_ulCodeB               = [60701 4294967295];
+		H.m_fWindow1StartHeight   = 3150;
+		H.m_fWindow1EndHeight     = 20000;
 	otherwise
-		H.m_sNumOfRangeBins = 73;
-		H.m_fBaudLength_us = 2.40000009536743;
+		arrRem                    = split("2p4_30Hz", '')';
+		H.m_sNumOfRangeBins       = 73;
+		H.m_fBaudLength_us        = 2.40000009536743;
 		H.m_sNumOfCohIntegrations = 64;
-		H.m_fIntrPulsePeriod_us = 263.157897949219;
-		H.m_fPulseWidth_us = 38.4000015258789;
-		H.m_usCodeLength = 16;
-		arrRem = split("2p4_30Hz", '')';
-		H.m_cArrRemarks = [arrRem(2:end-1), ArrMark_pad];
-		H.m_ulCodeA = [60898 4294967295];
-		H.m_ulCodeB = [60701 4294967295];
-		H.m_fWindow1StartHeight = 6030;
-		H.m_fWindow1EndHeight = 32000;
+		H.m_fIntrPulsePeriod_us   = 263.157897949219;
+		H.m_fPulseWidth_us        = 38.4000015258789;
+		H.m_usCodeLength          = 16;
+		H.m_cArrRemarks           = [arrRem(2:end-1), ArrMark_pad];
+		H.m_ulCodeA               = [60898 4294967295];
+		H.m_ulCodeB               = [60701 4294967295];
+		H.m_fWindow1StartHeight   = 6030;
+		H.m_fWindow1EndHeight     = 32000;
 end
 
 bhf = properties(H);
@@ -104,12 +104,12 @@ for i = 1:length(bhf)
 end
 
 % dateTime is authoritative for all six date fields in the raw header.
-H.m_sYear = year(config.dateTime);
+H.m_sYear  = year(config.dateTime);
 H.m_sMonth = month(config.dateTime);
-H.m_sDay = day(config.dateTime);
-H.m_sHour = hour(config.dateTime);
-H.m_sMin = minute(config.dateTime);
-H.m_sSec = floor(second(config.dateTime));
+H.m_sDay   = day(config.dateTime);
+H.m_sHour  = hour(config.dateTime);
+H.m_sMin   = minute(config.dateTime);
+H.m_sSec   = floor(second(config.dateTime));
 
 if (H.m_sCurrentBeamCnt == 0); H.m_fOffZenith = 0;
 else; H.m_fOffZenith = 10; end

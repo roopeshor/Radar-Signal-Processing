@@ -12,18 +12,18 @@ max_height = 20;
 min_height = 0;
 h = linspace(min_height, max_height, nBins);
 
-u_bg = synth.synoptic_bg(h);
-[u_llj, v_llj] = synth.somali_jet(h);
-[u_tej, v_tej] = synth.tropical_easterly_jet(h);
-[u_qbo, v_qbo] = synth.stratospheric_qbo(h);
+u_bg = synth.atm.synoptic_bg(h);
+[u_llj, v_llj] = synth.atm.somali_jet(h);
+[u_tej, v_tej] = synth.atm.tropical_easterly_jet(h);
+[u_qbo, v_qbo] = synth.atm.stratospheric_qbo(h);
 
 u_mean = u_llj + u_bg + u_tej + u_qbo;
 v_mean = v_llj + v_tej + v_qbo;
 
-w_oro = synth.orographic_updraft(h, u_mean);
-[u_gw, v_gw, w_gw] = synth.gravity_waves(h);
-w_plumes = synth.convective_plumes(h);
-[u_turb, v_turb, w_turb] = synth.kolmogorov_turbulence(h, u_mean, v_mean);
+w_oro = synth.atm.orographic_updraft(h, u_mean);
+[u_gw, v_gw, w_gw] = synth.atm.gravity_waves(h);
+w_plumes = synth.atm.convective_plumes(h);
+[u_turb, v_turb, w_turb] = synth.atm.kolmogorov_turbulence(h, u_mean, v_mean);
 
 u = (u_mean + u_gw + u_turb)';
 v = (v_mean + v_gw + v_turb)';

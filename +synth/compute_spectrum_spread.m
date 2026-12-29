@@ -1,4 +1,4 @@
-function sigma_v = compute_spectrum_broadening(z, u, v, w, v_radial, sigma_turb_base, sigma_chi, stream)
+function sigma_v = compute_spectrum_spread(z, u, v, w, v_radial, sigma_turb_base, sigma_chi, stream)
 arguments (Input)
 	z (1, :) double
 	u (1, :) double
