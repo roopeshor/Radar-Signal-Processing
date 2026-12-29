@@ -2,12 +2,12 @@
 sonde_file =     "./Data/Data_SOE/20_Jan_2026/Pdt_20Jan2026.txt";
 radar_raw_file = "./Data/Data_SOE/Radar_data/20_Jan_2026/EXP_DBS_CH4_20Jan2026_14_22_11.raw";
 
-obs_b = getObservation(radar_raw_file);
+obs_b = utils.get_observation(radar_raw_file);
 sonde = io.read_radiosonde(sonde_file);
-obs_mccf = apply_beam_fx(obs_b, @mccf.compute_all_params);
-obs_ime = apply_beam_fx(obs_b, @ime.compute_beam_spectra);
-obs_ime = apply_beam_fx(obs_ime, @ime.denoise_beam);
-obs_ime = apply_beam_fx(obs_ime, @ime.estimate_params, vel_axis=obs_b.velocities);
+obs_mccf = utils.apply_beam_fx(obs_b, @mccf.compute_all_params);
+obs_ime = utils.apply_beam_fx(obs_b, @ime.compute_beam_spectra);
+obs_ime = utils.apply_beam_fx(obs_ime, @ime.denoise_beam);
+obs_ime = utils.apply_beam_fx(obs_ime, @ime.estimate_params, vel_axis=obs_b.velocities);
 
 vert = diff(sonde.altitude_m) ./ diff(sonde.time);
 vert = smoothdata([0; vert - mean(vert)]);

@@ -2,10 +2,10 @@
 % and runs all variations of pipelines
 clc; clear all;
 
-function run_stdout_simulated_datax(folder_name, exp_arr, SAVE_DATA, SAVE_PLOTS)
+function run_simulated_data(folder_name, exp_arr, SAVE_DATA, SAVE_PLOTS)
 arguments
-	folder_name (1,1) string = "simulated_run/exp0"
-	exp_arr {mustBeA(exp_arr,["double","string"]),mustBeVector} = 1:2
+	folder_name (1,1) string = "runs/exp0"
+	exp_arr {mustBeA(exp_arr,["double", "string"]),mustBeVector} = 1:2
 	SAVE_DATA (1,1) logical = true
 	SAVE_PLOTS (1,1) logical = true
 end
@@ -20,37 +20,37 @@ if ~isfolder(plts_folder)
 	mkdir(plts_folder);
 end
 
-params_file = fopen(fullfile(folder_name, "params_file.txt"), 'at');
-MSE_file         = fopen(fullfile(folder_name, "MSE.tsv"), 'at');
+params_file = fopen(fullfile(folder_name, "params.json"), 'at');
+MSE_file    = fopen(fullfile(folder_name, "MSE.tsv"), 'at');
 corr_file   = fopen(fullfile(folder_name, "corr.tsv"), 'at');
-bench_file       = fopen(fullfile(folder_name, "bench.tsv"), 'at');
+exectime_file  = fopen(fullfile(folder_name, "exec_time.tsv"), 'at');
 
-if params_file == -1 || MSE_file == -1 || bench_file == -1 || corr_file == -1
-	error('File could not be opened.');
+if params_file == -1 || MSE_file == -1 || exectime_file == -1 || corr_file == -1
+	error('Output file could not be opened.');
 end
 
 if SAVE_DATA
-	fprintf(bench_file,"experiment_id\tmethod\ttime(ms)\n");
-	fprintf(MSE_file,  "experiment_id\tmethod\tdirection\tMSE\n");
-	fprintf(corr_file, "experiment_id\tmethod\tdirection\tCorrelation\n");
+	fprintf(exectime_file,"exp_id\tmethod\ttime(ms)\n");
+	fprintf(MSE_file,  "exp_id\tmethod\tdirection\tMSE\n");
+	fprintf(corr_file, "exp_id\tmethod\tdirection\tCorrelation\n");
 end
 
 fs_handle = struct(...
-	"bench", bench_file, ...
+	"bench", exectime_file, ...
 	"MSE", MSE_file, ...
 	"corr_file", corr_file, ...
 	"save_data", SAVE_DATA, ...
 	"save_plots", SAVE_PLOTS ...
-	);
+);
 
 
 %%%%%%%%% Iter loop
-for exp_idx=190:numel(exp_arr)
+for exp_idx=1:numel(exp_arr)
 	exp_file = exp_arr(exp_idx);
+
 	disp("============== Exp: " + exp_file + " ==============")
 
 	[obs_base, params] = gen_rand_data(exp_idx);
-	% [obs_base, params] = get_observation(exp_file);
 	stringified_param = jsonencode(params);
 	if SAVE_DATA
 		fprintf(params_file,"%d: %s\n", exp_idx, stringified_param);
@@ -59,15 +59,15 @@ for exp_idx=190:numel(exp_arr)
 	%%%%%% ime %%%%%%%
 	obs_ime = obs_base;
 	tic;
-	obs_ime = apply_beam_fx(obs_ime, @ime.compute_beam_spectra);
-	obs_ime = apply_beam_fx(obs_ime, @ime.denoise_beam);
-	obs_ime = apply_beam_fx(obs_ime, @ime.estimate_params, vel_axis=obs_ime.velocities);
+	obs_ime = utils.apply_beam_fx(obs_ime, @ime.compute_beam_spectra);
+	obs_ime = utils.apply_beam_fx(obs_ime, @ime.denoise_beam);
+	obs_ime = utils.apply_beam_fx(obs_ime, @ime.estimate_params, vel_axis=obs_ime.velocities);
 	elapsed = toc;
 	beam_valid_bin_masks = struct(...
-		"north", ~isnan(obs_ime.north.M1) , ...
-		"east", ~isnan(obs_ime.east.M1) , ...
-		"west", ~isnan(obs_ime.west.M1) , ...
-		"south", ~isnan(obs_ime.south.M1) , ...
+		"north", ~isnan(obs_ime.north.M1), ...
+		"east", ~isnan(obs_ime.east.M1), ...
+		"west", ~isnan(obs_ime.west.M1), ...
+		"south", ~isnan(obs_ime.south.M1), ...
 		"vertical", ~isnan(obs_ime.vertical.M1) ...
 		);
 	plot_results(obs_ime, "ime", exp_idx, params, elapsed, beam_valid_bin_masks);
@@ -76,7 +76,7 @@ for exp_idx=190:numel(exp_arr)
 	%%%%%% mccf %%%%%%%
 	obs_mccf = obs_base;
 	tic;
-	obs_mccf = apply_beam_fx(obs_mccf, @mccf.compute_all_params, wind_shear=1, win_coeff=2);
+	obs_mccf = utils.apply_beam_fx(obs_mccf, @mccf.compute_all_params, wind_shear=1, win_coeff=2);
 	elapsed = toc;
 	plot_results(obs_mccf, "mccf", exp_idx, params, elapsed, beam_valid_bin_masks);
 
@@ -84,9 +84,9 @@ for exp_idx=190:numel(exp_arr)
 	%%%%%% simple %%%%%%%
 	obs_simp = obs_base;
 	tic;
-	obs_simp = apply_beam_fx(obs_simp, @simple.compute_beam_spectra);
-	obs_simp = apply_beam_fx(obs_simp, @simple.denoise_beam);
-	obs_simp = apply_beam_fx(obs_simp, @simple.compute_moments);
+	obs_simp = utils.apply_beam_fx(obs_simp, @simple.compute_beam_spectra);
+	obs_simp = utils.apply_beam_fx(obs_simp, @simple.denoise_beam);
+	obs_simp = utils.apply_beam_fx(obs_simp, @simple.compute_moments);
 	elapsed = toc;
 	plot_results(obs_simp, "simple", exp_idx, params, elapsed, beam_valid_bin_masks);
 	clear obs_simp;
@@ -94,9 +94,9 @@ for exp_idx=190:numel(exp_arr)
 	%%%%%% MC+ime denoiser+ime moment estimator %%%%%%%
 	obs_hyb = obs_base;
 	tic;
-	obs_hyb = apply_beam_fx(obs_hyb, @mccf.compute_beam_spectra);
-	obs_hyb = apply_beam_fx(obs_hyb, @ime.denoise_beam);
-	obs_hyb = apply_beam_fx(obs_hyb, @ime.estimate_params, vel_axis=obs_hyb.velocities);
+	obs_hyb = utils.apply_beam_fx(obs_hyb, @mccf.compute_beam_spectra);
+	obs_hyb = utils.apply_beam_fx(obs_hyb, @ime.denoise_beam);
+	obs_hyb = utils.apply_beam_fx(obs_hyb, @ime.estimate_params, vel_axis=obs_hyb.velocities);
 	elapsed = toc;
 	plot_results(obs_hyb, "mc+den+ime", exp_idx, params, elapsed, beam_valid_bin_masks);
 	clear obs_hyb;
@@ -104,8 +104,8 @@ for exp_idx=190:numel(exp_arr)
 	%%%%%% MC+ime moment estimator %%%%%%%
 	obs_hyb2 = obs_base;
 	tic;
-	obs_hyb2 = apply_beam_fx(obs_hyb2, @mccf.compute_beam_spectra);
-	obs_hyb2 = apply_beam_fx(obs_hyb2, @ime.estimate_params, vel_axis=obs_hyb2.velocities);
+	obs_hyb2 = utils.apply_beam_fx(obs_hyb2, @mccf.compute_beam_spectra);
+	obs_hyb2 = utils.apply_beam_fx(obs_hyb2, @ime.estimate_params, vel_axis=obs_hyb2.velocities);
 	elapsed = toc;
 	plot_results(obs_hyb2, "mc+ime", exp_idx, params, elapsed, beam_valid_bin_masks);
 
@@ -140,12 +140,12 @@ end
 						theme(f, 'light');
 						data = 20*log10(abs(beam.spectra));
 						plt.plot_doppler_spectra(...
-							spectra   = data,                           ...
-							direction = beam.direction,                 ...
+							spectra   = data, ...
+							direction = beam.direction, ...
 							ref_m     = -beam.ref_M1 * obs.DBS_Factor, ...
-							comp_m    = -beam.M1 * obs.DBS_Factor,                             ...
-							heights   = obs.heights/1000,              ...
-							x_max     = obs.v_max          ...
+							comp_m    = -beam.M1 * obs.DBS_Factor, ...
+							heights   = obs.heights/1000, ...
+							x_max     = obs.v_max ...
 							);
 						colorbar
 						clim([-150,0]);
@@ -165,19 +165,6 @@ end
 	end
 end
 
-function [obs_base, params] = get_observation(exp)
-arguments (Input)
-	exp (1,1) string
-end
-arguments (Output)
-	obs_base (1,1) Observation
-	params (1,1) struct
-end
-obs_base = getObservation(exp);
-params = struct("filename", exp);
-end
-
-
 function [obs_base, params] = gen_rand_data(seed)
 arguments (Input)
 	seed (1,1)
@@ -190,7 +177,6 @@ cfg = synth.randomize_config(seed);
 [obs_base, params] = synth.create_synthetic_case(cfg);
 end
 
-
-files = dir("Data/Data_SOE/Radar_data/20_Jan_2026/*.raw");
-fulfiles = fullfile(string({files.folder}), string({files.name}))';
-run_stdout_simulated_datax("simulated_run/tester", fulfiles);
+% files = dir("Data/Mode_2/*.raw");
+% fulfiles = fullfile(string({files.folder}), string({files.name}))';
+run_simulated_data("runs/tester", 1:2);

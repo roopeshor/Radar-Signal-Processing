@@ -1,9 +1,9 @@
 clear; clc; close all;
 fn = fullfile("Data", "other", "EXP_DBS_CH4_29Jul2026_19_17_20");
-obs = getObservation(fn);
-obs = apply_beam_fx(obs, @ime.compute_beam_spectra);
-obs = apply_beam_fx(obs, @ime.denoise_beam);
-obs = apply_beam_fx(obs, @ime.estimate_params, vel_axis=obs.velocities);
+obs = utils.get_observation(fn);
+obs = utils.apply_beam_fx(obs, @ime.compute_beam_spectra);
+obs = utils.apply_beam_fx(obs, @ime.denoise_beam);
+obs = utils.apply_beam_fx(obs, @ime.estimate_params, vel_axis=obs.velocities);
 obs = utils.compute_uvw(obs);
 
 tiledlayout(1, 5);

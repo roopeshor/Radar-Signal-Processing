@@ -3,9 +3,9 @@
 filepath = fullfile("Data" , "rain", "EXP_DBS_CH4_28Jun2026_14_28_16");
 disp("Processing file: " + filepath);
 
-obs = getObservation(filepath, add_mmts=false, add_uvw=false);
-obs = apply_beam_fx(obs, @mccf.compute_beam_spectra);
-obs = apply_beam_fx(obs, @simple.denoise_beam);
+obs = utils.get_observation(filepath, add_mmts=false, add_uvw=false);
+obs = utils.apply_beam_fx(obs, @mccf.compute_beam_spectra);
+obs = utils.apply_beam_fx(obs, @simple.denoise_beam);
 
 data = obs.north.denoised_spectra;
 plt.plot_doppler_spectra(...

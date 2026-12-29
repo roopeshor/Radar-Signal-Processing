@@ -3,8 +3,8 @@ clear all; close all;
 filepath = fullfile("Data" , "other", "EXP_DBS_CH4_29Jul2026_16_23_15.raw");
 disp("Processing file: " + filepath);
 
-obs = getObservation(filepath);
-obs = apply_beam_fx(obs, @simple.compute_beam_spectra);
+obs = utils.get_observation(filepath);
+obs = utils.apply_beam_fx(obs, @simple.compute_beam_spectra);
 
 u = obs.ref_U;
 v = obs.ref_V;
@@ -16,7 +16,7 @@ syn = synth.create_synthetic_observation(...
 );
 
 disp("Computing Spectra...");
-syn = apply_beam_fx(syn, @mccf.compute_beam_spectra);
+syn = utils.apply_beam_fx(syn, @mccf.compute_beam_spectra);
 
 for i = 1:5
 	d = Data.directions(i);

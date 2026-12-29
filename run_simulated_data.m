@@ -70,7 +70,7 @@ obs = synth.create_synthetic_observation(...
 	);
 
 disp("running mccf")
-obs = apply_beam_fx(obs, @mccf.compute_all_params, wind_shear=1, win_coeff=2);
+obs = utils.apply_beam_fx(obs, @mccf.compute_all_params, wind_shear=1, win_coeff=2);
 
 for idx = 1:5
 	beam_dir = Data.directions(idx);

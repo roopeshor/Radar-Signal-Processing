@@ -2,8 +2,8 @@ clear all; close all;
 filepath = fullfile("Data", "other", "EXP_DBS_CH4_29Jul2026_16_16_17");
 disp("Processing file: " + filepath);
 
-obs = getObservation(filepath);
-obs = apply_beam_fx(obs, @mccf.compute_all_params, win_coeff=1.5);
+obs = utils.get_observation(filepath);
+obs = utils.apply_beam_fx(obs, @mccf.compute_all_params, win_coeff=1.5);
 N = obs.north;
 
 figure("Name", "ST Window");

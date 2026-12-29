@@ -1,8 +1,12 @@
-function obs = getObservation(stuff, cfg)
-arguments
+function obs = get_observation(stuff, cfg)
+arguments (Input)
 	stuff = ''
 	cfg.add_mmts logical = true
 	cfg.add_uvw logical = true
+end
+
+arguments (Output)
+	obs Observation
 end
 is_str = isa(stuff, "string") || isa(stuff, "char");
 if nargin == 0 || (is_str && stuff == "")

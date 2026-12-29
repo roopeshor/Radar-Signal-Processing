@@ -110,7 +110,7 @@ for k = 1:5
 		);
 end
 if cfg.filepath ~= ""; io.write_raw_file(Headers, cfg.filepath); end
-obj = getObservation(Headers);
+obj = utils.get_observation(Headers);
 
 obj.ref_height = z;
 obj.ref_U = u;
