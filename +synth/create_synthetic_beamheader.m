@@ -103,6 +103,10 @@ for i = 1:length(bhf)
 	end
 end
 
+% Mark generated raw files in the fixed-width comment field. Keep this after
+% header overrides so a generated file always retains the application marker.
+H.m_cComment = ['SYNTH-APP', repmat(' ', 1, 7)]';
+
 % dateTime is authoritative for all six date fields in the raw header.
 H.m_sYear  = year(config.dateTime);
 H.m_sMonth = month(config.dateTime);
