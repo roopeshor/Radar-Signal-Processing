@@ -1,7 +1,7 @@
 % PLOT_WIND_PROFILE_COMPONENTS
 % MATLAB script to individually compute and plot the output of every wind synthesis
 % sub-function in the +wind_synth package, as well as the total combined profile.
-function [u, v, w] = get_plotted_wind_profile(cfg)
+function [u, v, w] = run_compute_mom(cfg)
 arguments
 	cfg.nRangeBins
 	cfg.start_height

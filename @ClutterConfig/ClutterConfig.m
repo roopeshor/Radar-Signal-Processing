@@ -13,12 +13,6 @@ classdef ClutterConfig < handle
 		% Ground clutter
 		gc_relativePower (1,1) double {mustBeNonnegative} = 0.005 % Power ratio relative to the weather echo.
 		gc_sigmaBins (1,2) double = [4 30] % Gaussian width range in Doppler-bin units across altitude.
-
-		% Perlin noise
-		pn_meanUVW (1,3) double = [0 0 0] % Mean [U,V,W] wind components, in m/s.
-		pn_amplitudeUVW (1,3) double = [8 7 1.5] % Per-component Perlin variation amplitude, in m/s.
-		pn_knotSpacingBins (1,3) double {mustBePositive} = [22 30 16] % Per-component base knot spacing, in range bins.
-		pn_octaves (1,1) double {mustBeInteger,mustBePositive} = 3 % Number of Perlin scales combined per wind component.
 	end
 	methods
 		function obj = ClutterConfig(values)

@@ -35,7 +35,7 @@ switch cfg.wind.generator
 			"profileParameters",cfg.wind.physical.toStruct());
 	case "perlin"
 		[zKm,u,v,w,windRecord] = synth.generate_wind_profile_perlin( ...
-			cfg.clutter,n,zStartKm,zEndKm,stream);
+			cfg.wind.perlin,n,zStartKm,zEndKm,stream);
 	otherwise
 		error("synth:UnknownWindGenerator", ...
 			"wind.generator must be physical or perlin.");

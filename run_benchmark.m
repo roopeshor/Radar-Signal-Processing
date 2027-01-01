@@ -1,14 +1,15 @@
 %RUN_BENCHMARK Synthesize cases, run estimator pipelines, and optionally export raw files.
-% Example: run_benchmark("runs/tester",1:2,false,false,true)
+% Example: run_benchmark("runs/tester", 1:2, 100:101, false, false, true)
 % Raw files are written as <output_folder>/raw/<exp_file>.raw when EXPORT_RAW is true.
-function run_benchmark(folder_name, exp_arr, SAVE_DATA, SAVE_PLOTS, EXPORT_RAW, START_TIME)
+function run_benchmark(folder_name, exp_arr, exp_seed, SAVE_DATA, SAVE_PLOTS, EXPORT_RAW, START_TIME)
 arguments
-	folder_name (1,1) string = "runs/sim"
-	exp_arr {mustBeA(exp_arr,["double", "string"]),mustBeVector} = 1:2
-	SAVE_DATA (1,1) logical = true
-	SAVE_PLOTS (1,1) logical = true
-	EXPORT_RAW (1,1) logical = true
-	START_TIME (1,1) datetime = datetime("now")
+	folder_name (1, 1) string = "runs/sim"
+	exp_arr {mustBeA(exp_arr, ["double", "string"]), mustBeVector} = 1:2
+	exp_seed (1, :) double = 1:1
+	SAVE_DATA (1, 1) logical = true
+	SAVE_PLOTS (1, 1) logical = true
+	EXPORT_RAW (1, 1) logical = true
+	START_TIME (1, 1) datetime = datetime("now")
 end
 
 %%%%% IO opers
@@ -20,7 +21,7 @@ end
 if ~isfolder(plts_folder)
 	mkdir(plts_folder);
 end
-raw_folder = fullfile(folder_name,"raw");
+raw_folder = fullfile(folder_name, "raw");
 if EXPORT_RAW && ~isfolder(raw_folder)
 	mkdir(raw_folder);
 end
@@ -28,25 +29,29 @@ end
 params_file = fopen(fullfile(folder_name, "params.json"), 'at');
 MSE_file    = fopen(fullfile(folder_name, "MSE.tsv"), 'at');
 corr_file   = fopen(fullfile(folder_name, "corr.tsv"), 'at');
-exectime_file  = fopen(fullfile(folder_name, "exec_time.tsv"), 'at');
+exect_file  = fopen(fullfile(folder_name, "exec_time.tsv"), 'at');
 
-if params_file == -1 || MSE_file == -1 || exectime_file == -1 || corr_file == -1
+if params_file == -1 || MSE_file == -1 || exect_file == -1 || corr_file == -1
 	error('Output file could not be opened.');
 end
 
 if SAVE_DATA
-	fprintf(exectime_file,"exp_id\tmethod\ttime(ms)\n");
+	fprintf(exect_file,"exp_id\tmethod\ttime(ms)\n");
 	fprintf(MSE_file,  "exp_id\tmethod\tdirection\tMSE\n");
 	fprintf(corr_file, "exp_id\tmethod\tdirection\tCorrelation\n");
 end
 
 fs_handle = struct(...
-	"bench", exectime_file, ...
+	"bench", exect_file, ...
 	"MSE", MSE_file, ...
 	"corr_file", corr_file, ...
 	"save_data", SAVE_DATA, ...
 	"save_plots", SAVE_PLOTS ...
 );
+
+if numel(exp_seed) ~= numel(exp_arr)
+	exp_seed = 1:numel(exp_arr);
+end
 
 
 %%%%%%%%% Iter loop
@@ -55,21 +60,28 @@ for exp_idx=1:numel(exp_arr)
 	exp_file = exp_arr(exp_idx);
 
 	disp("============== Exp: " + exp_file + " ==============")
+	seed = exp_seed(exp_idx);
+	atm_cfg = synth.atm.params_from_seed(seed);
+	[obs_base, params] = synth.create_synthetic_case(atm_cfg, observation_time);
 
-	[obs_base, params] = gen_rand_data(exp_idx,observation_time);
 	if EXPORT_RAW
-		rawHeaders = [obs_base.vertical,obs_base.west,obs_base.east, ...
-			obs_base.south,obs_base.north];
+		rawHeaders = [...
+			obs_base.vertical, ...
+			obs_base.west, ...
+			obs_base.east, ...
+			obs_base.south, ...
+			obs_base.north, ...
+		];
 		rawName = string(exp_file);
-		[~,rawStem,rawExtension] = fileparts(rawName);
+		[~, rawStem, rawExtension] = fileparts(rawName);
 		if rawStem == "", rawStem = rawName; end
 		if lower(rawExtension) ~= ".raw"
 			rawStem = rawStem + rawExtension;
 			rawExtension = ".raw";
 		end
-		rawPath = fullfile(raw_folder,rawStem+rawExtension);
-		io.write_raw_file(rawHeaders,rawPath);
-		fprintf("Exported raw file: %s\n",rawPath);
+		rawPath = fullfile(raw_folder, rawStem+rawExtension);
+		io.write_raw_file(rawHeaders, rawPath);
+		fprintf("Exported raw file: %s\n", rawPath);
 	end
 	% One profile contains NFFT samples, each formed from nCoh pulses at the IPP.
 	% Repeat for nInCoh and all five DBS beams to get the full observation dwell.
@@ -94,7 +106,7 @@ for exp_idx=1:numel(exp_arr)
 		"south", ~isnan(obs_ime.south.M1), ...
 		"vertical", ~isnan(obs_ime.vertical.M1) ...
 		);
-	plot_results(obs_ime, "ime", exp_idx, params, elapsed, beam_valid_bin_masks);
+	save_results(obs_ime, "ime", exp_idx, params, elapsed, beam_valid_bin_masks);
 	clear obs_ime;
 
 	%%%%%% mccf %%%%%%%
@@ -102,7 +114,7 @@ for exp_idx=1:numel(exp_arr)
 	tic;
 	obs_mccf = utils.apply_beam_fx(obs_mccf, @mccf.compute_all_params, wind_shear=1, win_coeff=2);
 	elapsed = toc;
-	plot_results(obs_mccf, "mccf", exp_idx, params, elapsed, beam_valid_bin_masks);
+	save_results(obs_mccf, "mccf", exp_idx, params, elapsed, beam_valid_bin_masks);
 
 
 	%%%%%% simple %%%%%%%
@@ -112,7 +124,7 @@ for exp_idx=1:numel(exp_arr)
 	obs_simp = utils.apply_beam_fx(obs_simp, @simple.denoise_beam);
 	obs_simp = utils.apply_beam_fx(obs_simp, @simple.compute_moments);
 	elapsed = toc;
-	plot_results(obs_simp, "simple", exp_idx, params, elapsed, beam_valid_bin_masks);
+	save_results(obs_simp, "simple", exp_idx, params, elapsed, beam_valid_bin_masks);
 	clear obs_simp;
 
 	%%%%%% MC+ime denoiser+ime moment estimator %%%%%%%
@@ -122,7 +134,7 @@ for exp_idx=1:numel(exp_arr)
 	obs_hyb = utils.apply_beam_fx(obs_hyb, @ime.denoise_beam);
 	obs_hyb = utils.apply_beam_fx(obs_hyb, @ime.estimate_params, vel_axis=obs_hyb.velocities);
 	elapsed = toc;
-	plot_results(obs_hyb, "mc+den+ime", exp_idx, params, elapsed, beam_valid_bin_masks);
+	save_results(obs_hyb, "mc+den+ime", exp_idx, params, elapsed, beam_valid_bin_masks);
 	clear obs_hyb;
 
 	%%%%%% MC+ime moment estimator %%%%%%%
@@ -131,12 +143,12 @@ for exp_idx=1:numel(exp_arr)
 	obs_hyb2 = utils.apply_beam_fx(obs_hyb2, @mccf.compute_beam_spectra);
 	obs_hyb2 = utils.apply_beam_fx(obs_hyb2, @ime.estimate_params, vel_axis=obs_hyb2.velocities);
 	elapsed = toc;
-	plot_results(obs_hyb2, "mc+ime", exp_idx, params, elapsed, beam_valid_bin_masks);
+	save_results(obs_hyb2, "mc+ime", exp_idx, params, elapsed, beam_valid_bin_masks);
 
 	clear params obs_* ;
 	close all;
 end
-	function plot_results(obs, method_name, exp_idx, params, t, beamMasks)
+	function save_results(obs, method_name, exp_idx, params, t, beamMasks)
 		if fs_handle.save_data
 			fprintf(fs_handle.bench, "%d\t%s\t%f\n", exp_idx, method_name, t);
 		end
@@ -170,7 +182,7 @@ end
 							comp_m    = -beam.M1 * obs.DBS_Factor, ...
 							heights   = obs.heights/1000, ...
 							x_max     = obs.v_max ...
-							);
+						);
 						colorbar
 						clim([-150,0]);
 						set(groot, 'defaultAxesFontSize', 20)
@@ -187,19 +199,6 @@ end
 			end
 		end
 	end
-end
-
-function [obs_base, params] = gen_rand_data(seed, observationTime)
-arguments (Input)
-	seed (1,1) double {mustBeInteger,mustBeNonnegative}
-	observationTime (1,1) datetime
-end
-arguments (Output)
-	obs_base (1,1) Observation
-	params (1,1) struct
-end
-cfg = synth.atm.params_from_seed(seed);
-[obs_base, params] = synth.create_synthetic_case(cfg,observationTime);
 end
 
 % files = dir("Data/Mode_2/*.raw");

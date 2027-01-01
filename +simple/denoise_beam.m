@@ -16,7 +16,7 @@ end
 
 noise_level = beam.noise_level;
 if isempty(noise_level)
-	noise_level = simple.HS_noise_estimate(beam);
+	noise_level = simple.HS_noise_estimate(beam, spec);
 end
 
 denoised_spectra = spec - noise_level';

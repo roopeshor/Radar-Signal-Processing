@@ -19,6 +19,9 @@ base = defaultCfg.toStruct();
 input = migrate_legacy_fields(input);
 values = merge_struct(base,input);
 values.wind.generator = string(values.wind.generator);
+values.wind.perlin.meanUVW = reshape(values.wind.perlin.meanUVW,1,[]);
+values.wind.perlin.amplitudeUVW = reshape(values.wind.perlin.amplitudeUVW,1,[]);
+values.wind.perlin.knotSpacingBins = reshape(values.wind.perlin.knotSpacingBins,1,[]);
 values.spectrum.baseSNRdB = reshape(values.spectrum.baseSNRdB,1,[]);
 values.spectrum.sigmaV = reshape(values.spectrum.sigmaV,1,[]);
 values.spectrum.fadeDepthDB = reshape(values.spectrum.fadeDepthDB,1,[]);
@@ -28,9 +31,6 @@ values.clutter.bb_heightBins = reshape(values.clutter.bb_heightBins,1,[]);
 values.clutter.bb_thicknessBins = reshape(values.clutter.bb_thicknessBins,1,[]);
 values.clutter.bb_boostDB = reshape(values.clutter.bb_boostDB,1,[]);
 values.clutter.gc_sigmaBins = reshape(values.clutter.gc_sigmaBins,1,[]);
-values.clutter.pn_meanUVW = reshape(values.clutter.pn_meanUVW,1,[]);
-values.clutter.pn_amplitudeUVW = reshape(values.clutter.pn_amplitudeUVW,1,[]);
-values.clutter.pn_knotSpacingBins = reshape(values.clutter.pn_knotSpacingBins,1,[]);
 values.clutter.strayPeaks.powerDB = reshape(values.clutter.strayPeaks.powerDB,1,[]);
 values.clutter.strayPeaks.heightWidthBins = reshape(values.clutter.strayPeaks.heightWidthBins,1,[]);
 values.clutter.strayPeaks.dopplerWidthBins = reshape(values.clutter.strayPeaks.dopplerWidthBins,1,[]);
@@ -66,17 +66,6 @@ if isfield(out,"noisePower")
 	out = rmfield(out,"noisePower");
 end
 if ~isfield(out,"clutter"), out.clutter = struct(); end
-
-% Old configs stored Perlin settings under wind.perlin.
-if isfield(out,"wind") && isfield(out.wind,"perlin")
-	p = out.wind.perlin;
-	map = {"meanUVW","pn_meanUVW";"amplitudeUVW","pn_amplitudeUVW"; ...
-		"knotSpacingBins","pn_knotSpacingBins";"octaves","pn_octaves"};
-	for k = 1:size(map,1)
-		if isfield(p,map{k,1}), out.clutter.(map{k,2}) = p.(map{k,1}); end
-	end
-	out.wind = rmfield(out.wind,"perlin");
-end
 
 % Old configs stored bright-band and ground-clutter settings as nested structs.
 if isfield(out.clutter,"brightBands")

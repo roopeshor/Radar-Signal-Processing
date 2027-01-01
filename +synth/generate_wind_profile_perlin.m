@@ -1,7 +1,7 @@
-function [z, u, v, w, metadata] = generate_wind_profile_perlin(clutterConfig, nRangeBins, startHeightKm, endHeightKm, stream)
-%GENERATE_WIND_PROFILE_PERLIN Multi-octave 1-D Perlin UVW profile generator.
+function [z, u, v, w, metadata] = generate_wind_profile_perlin(perlinConfig, nRangeBins, startHeightKm, endHeightKm, stream)
+% Multi-octave 1-D Perlin UVW profile generator.
 arguments (Input)
-	clutterConfig (1,1) ClutterConfig
+	perlinConfig (1,1) PerlinWindConfig
 	nRangeBins (1,1) double {mustBeInteger,mustBePositive}
 	startHeightKm (1,1) double
 	endHeightKm (1,1) double
@@ -17,17 +17,17 @@ end
 z = linspace(startHeightKm,endHeightKm,nRangeBins);
 noise = zeros(3,nRangeBins);
 for c = 1:3
-	for octave = 0:clutterConfig.pn_octaves-1
+	for octave = 0:perlinConfig.octaves-1
 		noise(c,:) = noise(c,:) + 0.5^octave .* synth.perlin.perlin_1d( ...
-			nRangeBins,clutterConfig.pn_knotSpacingBins(c)/2^octave,stream);
+			nRangeBins,perlinConfig.knotSpacingBins(c)/2^octave,stream);
 	end
 	noise(c,:) = noise(c,:) ./ max(std(noise(c,:)),eps);
 end
-u = clutterConfig.pn_meanUVW(1) + clutterConfig.pn_amplitudeUVW(1).*noise(1,:);
-v = clutterConfig.pn_meanUVW(2) + clutterConfig.pn_amplitudeUVW(2).*noise(2,:);
-w = clutterConfig.pn_meanUVW(3) + clutterConfig.pn_amplitudeUVW(3).*noise(3,:);
-metadata = struct("generator","perlin", "meanUVW",clutterConfig.pn_meanUVW, ...
-	"amplitudeUVW",clutterConfig.pn_amplitudeUVW, ...
-	"knotSpacingBins",clutterConfig.pn_knotSpacingBins, ...
-	"octaves",clutterConfig.pn_octaves, "noise",noise);
+u = perlinConfig.meanUVW(1) + perlinConfig.amplitudeUVW(1).*noise(1,:);
+v = perlinConfig.meanUVW(2) + perlinConfig.amplitudeUVW(2).*noise(2,:);
+w = perlinConfig.meanUVW(3) + perlinConfig.amplitudeUVW(3).*noise(3,:);
+metadata = struct("generator","perlin", "meanUVW",perlinConfig.meanUVW, ...
+	"amplitudeUVW",perlinConfig.amplitudeUVW, ...
+	"knotSpacingBins",perlinConfig.knotSpacingBins, ...
+	"octaves",perlinConfig.octaves, "noise",noise);
 end

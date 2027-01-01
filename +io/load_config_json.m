@@ -1,6 +1,6 @@
 function cfg = load_config_json(source)
 %IO.LOAD_CONFIG_JSON Read JSON and return a mutable Config object.
-arguments
+arguments (Input)
 	source (1,1) string
 end
 arguments (Output)
@@ -26,7 +26,7 @@ cfg = utils.create_synth_cfg(decoded);
 end
 
 function cfg = migrate_legacy_perlin_config(old)
-arguments
+arguments (Input)
 	old (1,1) struct
 end
 arguments (Output)
@@ -41,11 +41,11 @@ defaultCfg = synth.default_config();
 base = defaultCfg.toStruct();
 cfg.wind = base.wind;
 cfg.wind.generator = "perlin";
+cfg.wind.perlin.meanUVW = reshape(old.wind.meanUVW,1,[]);
 cfg.clutter = base.clutter;
-cfg.clutter.pn_meanUVW = reshape(old.wind.meanUVW,1,[]);
-if isfield(old.wind,"amplitudeUVW"), cfg.clutter.pn_amplitudeUVW = reshape(old.wind.amplitudeUVW,1,[]); end
-if isfield(old.wind,"knotSpacingBins"), cfg.clutter.pn_knotSpacingBins = reshape(old.wind.knotSpacingBins,1,[]); end
-if isfield(old.wind,"octaves"), cfg.clutter.pn_octaves = old.wind.octaves; end
+if isfield(old.wind,"amplitudeUVW"), cfg.wind.perlin.amplitudeUVW = reshape(old.wind.amplitudeUVW,1,[]); end
+if isfield(old.wind,"knotSpacingBins"), cfg.wind.perlin.knotSpacingBins = reshape(old.wind.knotSpacingBins,1,[]); end
+if isfield(old.wind,"octaves"), cfg.wind.perlin.octaves = old.wind.octaves; end
 if isfield(old,"windSNRdB")
 	cfg.spectrum = base.spectrum;
 	cfg.spectrum.baseSNRdB = [old.windSNRdB old.windSNRdB];

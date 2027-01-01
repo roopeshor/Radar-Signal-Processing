@@ -1,4 +1,4 @@
-function noise_level = HS_noise_estimate(beam)
+function noise_level = HS_noise_estimate(beam, spec)
 % SIMPLE.HS_NOISE_ESTIMATE Estimates mean noise floor using Hildebrand-Sekhon chi-squared statistics.
 %
 %   Sorts spectral bins in ascending order for each range bin and computes running mean P_n and
@@ -6,8 +6,8 @@ function noise_level = HS_noise_estimate(beam)
 %   noise-only subset (R_n > 1) and returns the corresponding mean noise floor.
 
 arguments (Input)
-	% Radar beam object containing spectra and incoherent integration parameters.
 	beam RadarData
+	spec (:, 1024) double
 end
 arguments (Output)
 	% Estimated mean noise level vector (1 x RangeBins).
@@ -15,9 +15,9 @@ arguments (Output)
 end
 
 M = beam.m_sNumOfInCohIntegrations;
-[height_bins, N] = size(beam.spectra);
+[height_bins, N] = size(spec);
 
-A = sort(abs(beam.spectra).^2, 2);
+A = sort(abs(spec).^2, 2);
 
 n_arr = (0:(N-1)) + N;
 nm = repmat(n_arr, height_bins, 1);
