@@ -16,19 +16,27 @@ end
 FileName = filepath;
 fPtr = fopen(FileName, 'rb');
 if fPtr == -1
-	error('Cannot open file: %s', filepath);
+	error('io:read_raw_file:OpenFailed', ...
+		'Cannot open raw file for reading: %s', filepath);
 end
+fileCleanup = onCleanup(@() fclose(fPtr)); %#ok<NASGU>
 
 DEFAULT_MAGIC_NUMBER = 369;
 
-fseek(fPtr, 120, 'bof');
+if fseek(fPtr, 120, 'bof') ~= 0
+	error('io:read_raw_file:InvalidBeamCount', ...
+		'Raw file is too short to contain a beam count: %s', filepath);
+end
 beam_count = double(fread(fPtr, 1, 'int16'));
-fseek(fPtr, 0, 'bof');
+if fseek(fPtr, 0, 'bof') ~= 0
+	error('io:read_raw_file:ReadFailed', ...
+		'Cannot seek to the first raw header: %s', filepath);
+end
 
 if isempty(beam_count) || beam_count <= 0
-	fclose(fPtr);
-	Header = struct([]);
-	return;
+	error('io:read_raw_file:InvalidBeamCount', ...
+		'Raw file contains an invalid beam count (%g): %s', ...
+		beam_count, filepath);
 end
 
 Header = RadarData.empty(0, 5);
@@ -36,20 +44,18 @@ Header = RadarData.empty(0, 5);
 for beam_No = 1:beam_count
 	hdrBytes = fread(fPtr, 1024, 'uint8=>uint8');
 	if length(hdrBytes) < 1024
-		break;
+		error('io:read_raw_file:TruncatedHeader', ...
+			'Raw file has a truncated header for beam %d: %s', ...
+			beam_No, filepath);
 	end
 
 	magicNum = double(typecast(hdrBytes(1:2), 'int16'));
 	Header(beam_No).m_sMagicNumber = magicNum;
 
 	if magicNum ~= DEFAULT_MAGIC_NUMBER
-		WarnDlgHandle = warndlg('Wrong File Selected','ST Radar Warning','modal');
-		waitfor(WarnDlgHandle);
-		fclose(fPtr);
-		if exist('handles', 'var') && isfield(handles, 'FilePath')
-			set(handles.FilePath, 'String', '');
-		end
-		return;
+		error('io:read_raw_file:InvalidMagicNumber', ...
+			'Unexpected magic number %g in beam %d of raw file: %s', ...
+			magicNum, beam_No, filepath);
 	end
 
 	Header(beam_No).m_sNumOfRangeBins            = double(typecast(hdrBytes(3:4), 'int16'));
@@ -119,20 +125,25 @@ for beam_No = 1:beam_count
 		if InCohIntegration ~= 1
 			[~, headerDataCount] = fread(fPtr, 1024, 'int8');
 			if headerDataCount ~= 1024
-				errordlg(sprintf('Error in file Read \nExpected Header Data Count %d \nRead Data Count %d ', 1024, headerDataCount));
+				error('io:read_raw_file:TruncatedIntegrationHeader', ...
+					['Raw file has a truncated integration header for beam %d, ' ...
+					'incoherent integration %d: %s'], ...
+					beam_No, InCohIntegration, filepath);
 			end
 		end
 
-		dataSize = ftell(fPtr);
 		rawData = fread(fPtr, [2, dataBlockSize], 'int32');
 
-		if (ftell(fPtr) - dataSize) ~= (2 * dataBlockSize * 4)
-			errordlg(sprintf('Error in file Read \nExpected Data Count %d \nRead Data Count %d ', 2 * dataBlockSize, size(rawData, 2)));
+		if numel(rawData) ~= 2 * dataBlockSize
+			error('io:read_raw_file:TruncatedIQData', ...
+				['Raw file has incomplete IQ data for beam %d, ' ...
+				'incoherent integration %d: expected %d int32 values, read %d: %s'], ...
+				beam_No, InCohIntegration, 2 * dataBlockSize, ...
+				numel(rawData), filepath);
 		end
 
 		in_data = complex(rawData(1, :), rawData(2, :));
 		Header(beam_No).BeamData(:, :, InCohIntegration) = reshape(in_data, [nRangeBins, nNFFT]);
 	end
 end
-fclose(fPtr);
 end
